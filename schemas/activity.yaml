@@ -1,0 +1,32 @@
+name: activity
+description: One interaction or event related to a contact or opportunity
+
+fields:
+  - name: id
+    type: string
+    required: true
+    description: Activity identifier
+  - name: type
+    type: string
+    required: true
+    description: Activity type (email, call, meeting, note, task)
+  - name: timestamp
+    type: datetime
+    required: true
+    description: Activity timestamp
+  - name: direction
+    type: string
+    required: false
+    description: Inbound or outbound direction
+  - name: subject
+    type: string
+    required: false
+    description: Activity subject or title
+  - name: body
+    type: string
+    required: false
+    description: Main content or transcript
+  - name: participants
+    type: array
+    required: false
+    description: Participant identifiers

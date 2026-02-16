@@ -1,0 +1,32 @@
+name: linkedin-message
+description: Send a concise LinkedIn message to progress stakeholder engagement
+
+schema:
+  fields:
+    - name: contact_id
+      type: string
+      required: true
+      description: Contact receiving the message
+    - name: message
+      type: string
+      required: false
+      description: Message body
+      constraints:
+        max: 1200
+    - name: scheduled_for
+      type: datetime
+      required: true
+      description: Scheduled send time
+
+requires_composition: true
+content_strategy: |
+  Keep it short and practical.
+  One objective, one CTA, no fluff.
+
+composed_fields:
+  - name: message
+    description: Final LinkedIn message body
+    constraints:
+      min_length: 20
+      max_length: 1200
+      format: plain

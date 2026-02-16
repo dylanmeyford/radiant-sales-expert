@@ -1,0 +1,287 @@
+name: crm
+description: Access CRM opportunities, contacts, activities, and actions
+
+operations:
+  - name: fetch_opportunity
+    description: Get opportunity details
+    input:
+      opportunity_id:
+        type: string
+        required: true
+        description: Opportunity identifier
+    output:
+      opportunity:
+        type: object
+        description: Opportunity record
+
+  - name: fetch_contacts
+    description: Get contacts associated with an opportunity
+    input:
+      opportunity_id:
+        type: string
+        required: true
+        description: Opportunity identifier
+    output:
+      contacts:
+        type: array
+        description: Contacts tied to the opportunity
+
+  - name: fetch_contact
+    description: Get one contact by ID
+    input:
+      contact_id:
+        type: string
+        required: true
+        description: Contact identifier
+    output:
+      contact:
+        type: object
+        description: Contact record
+
+  - name: fetch_activities
+    description: Get recent activity for an opportunity and optional contact
+    input:
+      opportunity_id:
+        type: string
+        required: false
+        description: Opportunity identifier
+      contact_id:
+        type: string
+        required: false
+        description: Contact identifier
+      limit:
+        type: number
+        required: false
+        description: Max activity rows
+    output:
+      activities:
+        type: array
+        description: Activity list
+
+  - name: fetch_open_actions
+    description: Get open actions for an opportunity
+    input:
+      opportunity_id:
+        type: string
+        required: true
+        description: Opportunity identifier
+    output:
+      actions:
+        type: array
+        description: Open action list
+
+  # ──────────────────────────────────────────────
+  # Intelligence processing operations
+  # Used by activity-triage and activity-pipeline
+  # ──────────────────────────────────────────────
+
+  - name: resolve_opportunity_for_contacts
+    description: >
+      Select the most relevant opportunity for a set of contacts.
+      Priority: (1) single opportunity, (2) one active, (3) most recently
+      updated active, (4) most recently updated closed. "Active" means
+      the pipeline stage is not closed-won or closed-lost.
+    input:
+      contact_ids:
+        type: array
+        required: true
+        description: Contact identifiers from the activity
+    output:
+      opportunity:
+        type: object
+        description: The selected opportunity record, or null if no opportunity exists
+
+  - name: fetch_intelligence_state
+    description: >
+      Get the intelligence processing state for an opportunity, including
+      the timestamp of the last intelligence update.
+    input:
+      opportunity_id:
+        type: string
+        required: true
+        description: Opportunity identifier
+    output:
+      last_update_timestamp:
+        type: datetime
+        description: When intelligence was last updated for this opportunity (null if never)
+
+  - name: fetch_batch_status
+    description: >
+      Check whether batch reprocessing is currently running or scheduled
+      for an opportunity.
+    input:
+      opportunity_id:
+        type: string
+        required: true
+        description: Opportunity identifier
+    output:
+      is_running:
+        type: boolean
+        description: Whether a batch is currently being processed
+      is_scheduled:
+        type: boolean
+        description: Whether a batch is scheduled but not yet started
+      scheduled_for:
+        type: datetime
+        description: When the scheduled batch will start (null if not scheduled)
+
+  - name: check_activity_processed
+    description: >
+      Check if an activity has already been processed for a given opportunity.
+      Returns true if a processedFor receipt exists for this activity+opportunity pair.
+    input:
+      activity_id:
+        type: string
+        required: true
+        description: Activity identifier
+      opportunity_id:
+        type: string
+        required: true
+        description: Opportunity identifier
+    output:
+      already_processed:
+        type: boolean
+        description: Whether this activity has already been processed for this opportunity
+
+  - name: mark_activity_processed
+    description: >
+      Record that an activity has been processed for a contact+opportunity pair.
+      Creates a processedFor receipt to prevent duplicate processing.
+    input:
+      activity_id:
+        type: string
+        required: true
+        description: Activity identifier
+      contact_id:
+        type: string
+        required: true
+        description: Contact identifier
+      opportunity_id:
+        type: string
+        required: true
+        description: Opportunity identifier
+    output:
+      success:
+        type: boolean
+        description: Whether the receipt was recorded
+
+  - name: schedule_batch_reprocessing
+    description: >
+      Schedule a full batch reprocessing for an opportunity. This gathers ALL
+      activities for the opportunity's contacts chronologically, clears existing
+      intelligence, and rebuilds from scratch. Pending individual activities
+      for the same prospect are absorbed into the batch.
+    input:
+      opportunity_id:
+        type: string
+        required: true
+        description: Opportunity identifier
+      reason:
+        type: string
+        required: false
+        description: Why reprocessing was triggered
+    output:
+      scheduled:
+        type: boolean
+        description: Whether reprocessing was scheduled
+
+  - name: restart_batch_reprocessing
+    description: >
+      Restart a currently running batch reprocessing from the beginning.
+      Used when a new historical activity arrives during an active batch.
+    input:
+      opportunity_id:
+        type: string
+        required: true
+        description: Opportunity identifier
+      reason:
+        type: string
+        required: false
+        description: Why the restart was triggered
+    output:
+      restarted:
+        type: boolean
+        description: Whether the batch was restarted
+
+  - name: add_activity_to_batch
+    description: >
+      Add a real-time activity to the end of a running batch's activity list.
+      The batch will process it when it reaches that point chronologically.
+    input:
+      activity_id:
+        type: string
+        required: true
+        description: Activity identifier
+      opportunity_id:
+        type: string
+        required: true
+        description: Opportunity identifier
+    output:
+      added:
+        type: boolean
+        description: Whether the activity was added to the batch
+
+  - name: record_intelligence_update
+    description: >
+      Record the timestamp of the latest intelligence update for an opportunity.
+      Used by activity-triage to classify future activities as real-time or historical.
+    input:
+      opportunity_id:
+        type: string
+        required: true
+        description: Opportunity identifier
+      activity_id:
+        type: string
+        required: true
+        description: The activity that triggered this update
+      timestamp:
+        type: datetime
+        required: true
+        description: The activity's date (used as the new last-update timestamp)
+    output:
+      success:
+        type: boolean
+        description: Whether the timestamp was recorded
+
+  - name: update_engagement_score
+    description: >
+      Apply an activity impact score to a contact's engagement score for an opportunity.
+      Clamps the result to [-50, +50].
+    input:
+      contact_id:
+        type: string
+        required: true
+        description: Contact identifier
+      opportunity_id:
+        type: string
+        required: true
+        description: Opportunity identifier
+      impact_score:
+        type: number
+        required: true
+        description: The score delta from activity-impact-scoring (-15 to +25)
+    output:
+      new_score:
+        type: number
+        description: The updated engagement score after clamping
+
+  - name: fetch_deal_health
+    description: >
+      Get computed deal health metrics for an opportunity, including temperature (0-100),
+      momentum (acceleration/deceleration), and trend (improving/declining/stable).
+      See knowledge/deal-health-methodology.md for calculation details.
+    input:
+      opportunity_id:
+        type: string
+        required: true
+        description: Opportunity identifier
+    output:
+      deal_temperature:
+        type: number
+        description: Overall deal health score (0-100)
+      deal_momentum:
+        type: string
+        description: Acceleration or deceleration indicator
+      deal_health_trend:
+        type: string
+        description: Improving, declining, or stable

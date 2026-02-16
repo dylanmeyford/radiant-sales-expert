@@ -1,0 +1,21 @@
+name: call
+description: Place a scheduled or immediate call to a contact
+
+schema:
+  fields:
+    - name: contact_id
+      type: string
+      required: true
+      description: Contact to call
+    - name: objective
+      type: string
+      required: true
+      description: Specific goal of the call
+    - name: scheduled_for
+      type: datetime
+      required: true
+      description: Proposed call time
+    - name: prep_notes
+      type: string
+      required: false
+      description: Brief prep notes

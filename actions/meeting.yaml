@@ -1,0 +1,25 @@
+name: meeting
+description: Schedule a meeting with one or more stakeholders
+
+schema:
+  fields:
+    - name: title
+      type: string
+      required: true
+      description: Meeting title
+    - name: attendees
+      type: array
+      required: true
+      description: Attendee contact IDs
+      constraints:
+        min: 1
+        items:
+          type: string
+    - name: agenda
+      type: string
+      required: true
+      description: Agenda and outcomes
+    - name: scheduled_for
+      type: datetime
+      required: true
+      description: Proposed start time

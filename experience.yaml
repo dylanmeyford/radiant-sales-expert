@@ -1,0 +1,77 @@
+name: radiant-sales-expert
+version: 0.1.0
+description: B2B sales expertise for deal intelligence, next-best-action, and sales content composition
+author: Radiant AI
+license: MIT
+category: sales
+tags:
+  - b2b
+  - crm
+  - meddpicc
+  - sales-intelligence
+repository: https://github.com/openexperience/radiant-sales-expert
+
+requires:
+  tools:
+    - crm
+    - email
+    - calendar
+    - playbooks
+    - web_search
+  schemas:
+    - contact
+    - opportunity
+    - activity
+    - pipeline-stage
+
+components:
+  functions:
+    - summarise-email
+    - summarise-meeting
+    - summarise-message
+    - activity-impact-scoring
+    - behavioral-signal-analysis
+    - communication-pattern-analysis
+    - responsiveness-analysis
+    - role-extraction
+    - relationship-story
+    - meddpicc-update
+    - deal-intelligence
+    - next-best-action
+    - evaluate-actions
+    - compose-content
+    - playbook-selection
+  processes:
+    - activity-pipeline
+    - next-best-action
+    - action-reevaluation
+    - content-composition
+  actions:
+    - email
+    - call
+    - meeting
+    - task
+    - linkedin-message
+    - lookup
+    - add-contact
+    - update-pipeline-stage
+    - no-action
+  tools:
+    - crm
+    - email
+    - calendar
+    - playbooks
+    - web_search
+  schemas:
+    - contact
+    - opportunity
+    - activity
+    - pipeline-stage
+  knowledge:
+    - sales-methodologies
+    - objection-handling
+    - sales-process
+    - email-composition
+    - activity-analysis-rules
+    - deal-health-methodology
+    - intelligence-processing-rules

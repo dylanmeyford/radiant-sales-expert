@@ -1,0 +1,18 @@
+name: content-composition
+description: Select playbook and compose content for an approved action
+trigger: action.approved
+
+steps:
+  - id: select_playbook
+    function: playbook-selection
+    input:
+      stage: $trigger.stage
+      action_type: $trigger.action_type
+
+  - id: compose
+    function: compose-content
+    input:
+      action_type: $trigger.action_type
+      stage: $trigger.stage
+      audience: $trigger.audience
+      selected_playbook: $steps.select_playbook.output

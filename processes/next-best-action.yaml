@@ -1,0 +1,16 @@
+name: next-best-action
+description: Generate and prepare the best next actions for an active opportunity
+trigger: opportunity.updated
+
+steps:
+  - id: intel
+    function: deal-intelligence
+    input:
+      opportunity_id: $trigger.opportunity_id
+
+  - id: decide
+    function: next-best-action
+    input:
+      opportunity_id: $trigger.opportunity_id
+      trigger_reason: $trigger.reason
+    approval: required

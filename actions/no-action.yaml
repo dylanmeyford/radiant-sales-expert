@@ -1,0 +1,13 @@
+name: no-action
+description: Explicitly recommend no immediate action when no evidence-backed move is justified
+
+schema:
+  fields:
+    - name: rationale
+      type: string
+      required: true
+      description: Why no action is currently preferred
+    - name: review_at
+      type: datetime
+      required: false
+      description: Suggested time to reassess

@@ -1,0 +1,21 @@
+name: task
+description: Create an internal or external follow-up task
+
+schema:
+  fields:
+    - name: owner
+      type: string
+      required: true
+      description: Task owner ID
+    - name: title
+      type: string
+      required: true
+      description: Task title
+    - name: details
+      type: string
+      required: false
+      description: Additional details
+    - name: due_date
+      type: datetime
+      required: true
+      description: Task due date

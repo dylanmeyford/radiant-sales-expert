@@ -1,0 +1,28 @@
+name: contact
+description: A person involved in a deal
+
+fields:
+  - name: id
+    type: string
+    required: true
+    description: Unique contact identifier
+  - name: name
+    type: string
+    required: true
+    description: Full name
+  - name: email
+    type: string
+    required: false
+    description: Primary email
+  - name: role
+    type: string
+    required: false
+    description: Buyer role or title
+  - name: influence
+    type: string
+    required: false
+    description: Influence level in buying decision
+  - name: last_activity
+    type: datetime
+    required: false
+    description: Most recent interaction timestamp

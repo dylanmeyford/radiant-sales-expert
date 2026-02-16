@@ -1,0 +1,10 @@
+name: action-reevaluation
+description: Re-evaluate open actions after significant deal activity
+trigger: activity.created
+
+steps:
+  - id: reevaluate
+    function: evaluate-actions
+    input:
+      opportunity_id: $trigger.opportunity_id
+    approval: required

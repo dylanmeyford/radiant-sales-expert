@@ -1,0 +1,35 @@
+name: playbooks
+description: Access reusable sales playbooks by stage, risk, and action type
+
+operations:
+  - name: list_playbooks
+    description: List relevant playbooks for stage and action type
+    input:
+      stage:
+        type: string
+        required: true
+        description: Pipeline stage
+      action_type:
+        type: string
+        required: true
+        description: Action type
+    output:
+      playbooks:
+        type: array
+        description: Candidate playbooks
+
+  - name: fetch_playbook
+    description: Fetch one selected playbook
+    input:
+      action_type:
+        type: string
+        required: true
+        description: Action type
+      stage:
+        type: string
+        required: true
+        description: Pipeline stage
+    output:
+      playbook:
+        type: object
+        description: Playbook details

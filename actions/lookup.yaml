@@ -1,0 +1,17 @@
+name: lookup
+description: Perform targeted research to resolve a specific unknown
+
+schema:
+  fields:
+    - name: target
+      type: string
+      required: true
+      description: Entity to research
+    - name: question
+      type: string
+      required: true
+      description: Specific unknown to resolve
+    - name: expected_output
+      type: string
+      required: false
+      description: Desired output format
